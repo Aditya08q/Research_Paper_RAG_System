@@ -14,6 +14,7 @@ _PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "rag_prompt.
 
 
 class RAGPipelineError(Exception):
+    pass
 
 
 def _load_prompt_template() -> PromptTemplate:
