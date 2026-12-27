@@ -10,7 +10,7 @@ router = APIRouter()
 
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat(request: ChatRequest) -> ChatResponse:
+def chat(request: ChatRequest) -> ChatResponse:
     try:
         return ask(request.question)
     except RAGPipelineError as exc:

@@ -84,6 +84,19 @@ Response:
 }
 ```
 
+Uploading a file with the same name again replaces the earlier version.
+
+If you indexed papers before the switch to cosine similarity, upload them again: they were stored in a separate collection that is no longer read.
+
+## Running the tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+The tests use fake embeddings and a fake LLM, so they need no API key or model download.
+
 ## Architecture
 
 **Ingestion flow (upload):**

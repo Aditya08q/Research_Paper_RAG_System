@@ -9,7 +9,7 @@ logger = get_logger(__name__)
 
 
 class PDFLoadError(Exception):
-   
+    pass
 
 
 def load_pdf(file_path: Path) -> list[Document]:

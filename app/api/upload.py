@@ -10,13 +10,22 @@ logger = get_logger(__name__)
 router = APIRouter()
 
 
+def _safe_filename(filename: str | None) -> str:
+    """Drop any directory part, so an upload can't be written outside the PDF folder."""
+    name = (filename or "").replace("\\", "/").rsplit("/", 1)[-1].strip()
+    if name in ("", ".", "..") or "\0" in name:
+        raise HTTPException(status_code=400, detail="Invalid filename.")
+    return name
+
+
 @router.post("/upload", response_model=UploadResponse)
-async def upload_pdf(file: UploadFile = File(...)) -> UploadResponse:
+def upload_pdf(file: UploadFile = File(...)) -> UploadResponse:
 
     if file.content_type != "application/pdf":
         raise HTTPException(status_code=400, detail="Only PDF files are accepted.")
 
-    contents = await file.read()
+    filename = _safe_filename(file.filename)
+    contents = file.file.read()
     size_mb = len(contents) / (1024 * 1024)
     if size_mb > settings.upload_max_size_mb:
         raise HTTPException(
@@ -26,9 +35,9 @@ async def upload_pdf(file: UploadFile = File(...)) -> UploadResponse:
     if not contents:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
 
-    dest_path = settings.pdf_storage_dir / file.filename
+    dest_path = settings.pdf_storage_dir / filename
     dest_path.write_bytes(contents)
-    logger.info("Saved upload '%s' (%.2f MB)", file.filename, size_mb)
+    logger.info("Saved upload '%s' (%.2f MB)", filename, size_mb)
 
     try:
         pages = load_pdf(dest_path)
@@ -40,7 +49,7 @@ async def upload_pdf(file: UploadFile = File(...)) -> UploadResponse:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
     return UploadResponse(
-        filename=file.filename,
+        filename=filename,
         pages_extracted=len(pages),
         chunks_created=len(chunks),
     

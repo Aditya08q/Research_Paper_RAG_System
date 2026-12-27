@@ -14,15 +14,15 @@ class Settings(BaseSettings):
     
     embedding_model_name: str = "BAAI/bge-small-en-v1.5"
 
-    chroma_collection_name: str = "research_papers"
+    chroma_collection_name: str = "research_papers_cosine"
     retrieval_top_k: int = 5
 
   
     groq_api_key: str = ""
     groq_base_url: str = "https://api.groq.com/openai/v1"
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
     groq_temperature: float = 0.2
-    groq_max_tokens: int = 1024
+    groq_max_tokens: int = 4096
 
     
     upload_max_size_mb: int = 20

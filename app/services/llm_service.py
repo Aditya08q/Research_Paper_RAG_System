@@ -9,8 +9,10 @@ logger = get_logger(__name__)
 
 
 class LLMServiceError(Exception):
+    pass
 
-class LLMService: 
+
+class LLMService:
 
     def __init__(self) -> None:
         if not settings.groq_api_key:
@@ -43,4 +45,8 @@ class LLMService:
         if not response.choices:
             raise LLMServiceError("Groq returned an empty response.")
 
-        return response.choices[0].message.content or ""
+        content = response.choices[0].message.content
+        if not content:
+            # Reasoning models can spend the whole token budget before answering.
+            raise LLMServiceError("Groq returned an empty answer. Try raising GROQ_MAX_TOKENS.")
+        return content
